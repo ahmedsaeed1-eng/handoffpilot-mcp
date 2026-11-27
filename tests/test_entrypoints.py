@@ -19,7 +19,7 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
             async with ClientSession(reader,writer) as session:
                 await session.initialize()
                 tools=await session.list_tools()
-                self.assertEqual(len(tools.tools),6)
+                self.assertEqual(len(tools.tools),9)
                 args=json.loads(Path("examples/create.json").read_text())
                 r=await session.call_tool("create_handoff",args)
                 self.assertFalse(r.isError,r)
@@ -28,7 +28,7 @@ class Protocol(unittest.IsolatedAsyncioTestCase):
                 updated=await session.call_tool("update_handoff",{"state":state,"expected_head":state["head"],"patch":{"status":"blocked"},"note":"Awaiting preview"})
                 self.assertFalse(updated.isError,updated)
                 new=updated.structuredContent or json.loads(updated.content[0].text)
-                for name,params in [("compare_handoffs",{"before":state,"after":new}),("merge_handoffs",{"left":state,"right":new}),("validate_handoff",{"state":new}),("render_handoff",{"state":new})]:
+                for name,params in [("compare_handoffs",{"before":state,"after":new}),("merge_handoffs",{"left":state,"right":new}),("validate_handoff",{"state":new}),("render_handoff",{"state":new}),("assess_readiness",{"state":new}),("compare_fingerprints",{"state":new,"current":{}}),("build_resume_packet",{"state":new})]:
                     r=await session.call_tool(name,params)
                     self.assertFalse(r.isError,r)
                 bad=await session.call_tool("update_handoff",{"state":new,"expected_head":state["head"],"patch":{},"note":"Stale"})
