@@ -78,7 +78,7 @@ review-only tools help prepare a reliable continuation candidate:
   snapshot hash and per-file SHA-256 digests with the saved record. Changed
   values mark context stale, missing values unknown, and extra paths untracked.
 - `build_resume_packet(state, review, current)`: pending steps sorted by declared
-  priority (1 highest, 5 lowest) then stable ID, with scope, recorded tests,
+  priority (1 highest, 5 lowest) then stable ID, with scope, changed-file records, recorded tests,
   failed attempts, decision records, blockers and review/freshness findings.
 
 The review is a separate optional JSON object tied to the current revision
