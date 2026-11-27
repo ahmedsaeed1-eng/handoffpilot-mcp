@@ -1,0 +1,14 @@
+{
+  "snapshot": {
+    "goal": "Add discount column to receipt export",
+    "scope": "Export adapter only; preserve existing totals and column order",
+    "status": "in_progress",
+    "files": [{"id":"export","path":"src/export.py","change":"Discount column added","evidence":"Developer reviewed changed adapter"}],
+    "decisions": [{"id":"layout","decision":"Append discount column","reason":"Existing column order remains unchanged"}],
+    "tests": [{"id":"discount","check":"Export discounted receipt","result":"passed","evidence":"Local fixture showed expected discount and total"},{"id":"preview","check":"Check print preview","result":"not_run"}],
+    "attempts": [{"id":"layout-v1","attempt":"Insert column before totals","symptom":"Existing import fixture rejected new position","avoid":"Do not reorder existing columns without updating compatibility requirements"}],
+    "blockers": [],
+    "next_steps": [{"id":"preview","step":"Review a discounted receipt in print preview","acceptance":"Column and totals remain readable"}]
+  },
+  "note": "Initial example handoff"
+}
