@@ -142,5 +142,5 @@ def resume_packet(state, review=None,current=None):
             steps.append({**item,"priority":meta["priority"],"evidence":meta["evidence"]})
     return {"head":state["head"],"goal":snap["goal"],"boundary":{"scope":snap["scope"],"task_status":snap["status"],"notice":"Review-only candidate actions; no authority to act, no external access or execution."},"readiness":readiness,"freshness":freshness,
             "pending_steps":sorted(steps,key=lambda item:(item["priority"],item["id"])),
-            "failed_attempts":snap["attempts"],"decision_records":snap["decisions"],
+            "changed_files":snap["files"],"failed_attempts":snap["attempts"],"decision_records":snap["decisions"],
             "blockers":snap["blockers"],"checks":snap["tests"]}
