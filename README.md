@@ -10,6 +10,8 @@ development sessions or assistants without re-running old experiments.
 | ![local](https://img.shields.io/badge/Runtime-offline-087e83?style=for-the-badge) | ![protocol](https://img.shields.io/badge/MCP-stdio-6758a6?style=for-the-badge) | ![license](https://img.shields.io/badge/License-MIT-3676b2?style=for-the-badge) |
 | :---: | :---: | :---: |
 
+[![Version 0.2.0](https://img.shields.io/badge/version-0.2.0-0284c7)](#version-02-review-tools) [![Local tests](https://img.shields.io/badge/local%20tests-16%20passed-15803d)](#tests-and-license)
+
 ## Flight plan
 
 | Input | Checkpoint | Output |
@@ -63,6 +65,53 @@ manual setup is required. We tested a real MCP SDK client, not these product UIs
 - `merge_handoffs(left, right)`: fast-forward a compatible chain only; rejects divergent histories.
 - `validate_handoff(state)`: verify internal consistency, not factual truth.
 - `render_handoff(state, mode, max_chars)`: return a Markdown checkpoint with blockers and next steps first.
+
+## Version 0.2 review tools
+
+The six original tools and schema version 1 are unchanged. Three additional
+review-only tools help prepare a reliable continuation candidate:
+
+- `assess_readiness(state, review)`: missing evidence, file/test linkage,
+  unresolved attempts or failed checks, blockers, and missing next steps.
+  Invalid states, including missing goal/scope, report an invalid result.
+- `compare_fingerprints(state, current)`: compare the caller-supplied current
+  snapshot hash and per-file SHA-256 digests with the saved record. Changed
+  values mark context stale, missing values unknown, and extra paths untracked.
+- `build_resume_packet(state, review, current)`: pending steps sorted by declared
+  priority (1 highest, 5 lowest) then stable ID, with scope, recorded tests,
+  failed attempts, decision records, blockers and review/freshness findings.
+
+The review is a separate optional JSON object tied to the current revision
+`head`; it neither changes the revision schema nor fabricates links. Reference
+values have the form `category:id` and must exist in the current snapshot.
+A declared completion or resolution requires references to supplied passing
+tests or file evidence. This does not prove that the evidence is sufficient
+for the claim; a person reviews the evidence and decides.
+
+```json
+{
+  "head": "<current revision head>",
+  "file_tests": {"export": ["discount"]},
+  "resolved": {"attempts": {"layout-v1": ["tests:discount"]}},
+  "steps": {"preview": {"priority": 1, "completed": false, "evidence": ["files:export"]}}
+}
+```
+
+The optional current fingerprint object has `snapshot_hash` (the supplied
+SHA-256 of current snapshot content) and `files` (array of exact `path` and
+`digest` strings). Use the exact normalized snapshot hash, not the revision
+head. Without supplied values, freshness is unknown. It never accesses a path.
+Untracked file entries are not evidence of a project-wide match.
+
+Readiness statuses are invalid, blocked, needs_review, and ready_for_review.
+The latter only means no rule-based metadata gaps were detected. A stale or
+unknown context remains visible in the resume packet, even when readiness
+metadata is complete. The packet is a candidate for human review, never an
+instruction executor; the caller provides all evidence and chooses what to do.
+
+CLI actions also include `assess`, `fingerprints`, and `resume` using JSON
+objects with corresponding argument names. Prior create/update/compare/merge/
+render/validate calls keep their original behavior.
 
 ## Data model
 
