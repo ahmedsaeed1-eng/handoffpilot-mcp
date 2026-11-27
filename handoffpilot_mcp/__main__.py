@@ -1,7 +1,7 @@
 import argparse
 import json
 import sys
-from . import core
+from . import core, readiness
 
 def server():
     from mcp.server.fastmcp import FastMCP
@@ -30,18 +30,30 @@ def server():
     def validate_handoff(state: dict)->dict:
         """Validate internal snapshot and history digests, not the truth of supplied claims."""
         return core.validate(state)
+    @mcp.tool()
+    def assess_readiness(state: dict, review: dict | None=None)->dict:
+        """Summarize supplied evidence gaps and unresolved records without verifying external facts."""
+        return readiness.assess(state,review)
+    @mcp.tool()
+    def compare_fingerprints(state: dict,current: dict)->dict:
+        """Compare explicitly supplied snapshot hash and exact-path file digests, without reading files."""
+        return readiness.fingerprints(state,current)
+    @mcp.tool()
+    def build_resume_packet(state: dict,review: dict | None=None,current: dict | None=None)->dict:
+        """Return a review-only candidate packet of pending steps, scope, evidence and freshness."""
+        return readiness.resume_packet(state,review,current)
     mcp.run(transport="stdio")
 
 def main():
     parser=argparse.ArgumentParser(description="Local handoff snapshot tool")
-    parser.add_argument("action",choices=["serve","create","update","compare","merge","render","validate"])
+    parser.add_argument("action",choices=["serve","create","update","compare","merge","render","validate","assess","fingerprints","resume"])
     args=parser.parse_args()
     if args.action=="serve": server(); return 0
     try:
         raw=sys.stdin.buffer.read(core.MAX_JSON+1)
         if len(raw)>core.MAX_JSON: raise ValueError("Input exceeds 256 KiB")
         data=json.loads(raw)
-        operation={"create":core.create,"update":core.update,"compare":core.diff,"merge":core.merge,"render":core.render,"validate":core.validate}[args.action]
+        operation={"create":core.create,"update":core.update,"compare":core.diff,"merge":core.merge,"render":core.render,"validate":core.validate,"assess":readiness.assess,"fingerprints":readiness.fingerprints,"resume":readiness.resume_packet}[args.action]
         if args.action=="compare": result=operation(data["before"],data["after"])
         elif args.action=="create": result=operation(data["snapshot"],data.get("note","Initial handoff"))
         else: result=operation(**data) if isinstance(data,dict) else operation(data)
