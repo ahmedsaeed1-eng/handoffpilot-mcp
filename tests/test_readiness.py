@@ -24,6 +24,7 @@ class Readiness(unittest.TestCase):
         self.assertEqual([s["id"] for s in packet["pending_steps"]],["s"])
         self.assertIn("scope",packet["boundary"])
         self.assertEqual(packet["head"],self.state["head"])
+        self.assertEqual(packet["changed_files"],self.state["snapshot"]["files"])
     def test_missing_and_stale(self):
         result=r.fingerprints(self.state,{"snapshot_hash":self.state["history"][-1]["snapshot_hash"],"files":[{"path":"src/export.py","digest":H}]})
         self.assertEqual(result["status"],"stale")
