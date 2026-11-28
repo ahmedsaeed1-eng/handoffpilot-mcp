@@ -1,5 +1,5 @@
 [build-system]
-requires=["setuptools>=68"]
+requires=["setuptools>=77"]
 build-backend="setuptools.build_meta"
 [project]
 name="handoffpilot-mcp"
@@ -7,7 +7,15 @@ version="0.2.0"
 description="Offline task handoff snapshots, revision history and Markdown"
 readme="README.md"
 requires-python=">=3.10"
-license={file="LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies=["mcp>=1.29,<2"]
+[project.scripts]
+handoffpilot-mcp = "handoffpilot_mcp.__main__:server"
+
+[project.urls]
+Repository = "https://github.com/ahmedsaeed1-eng/handoffpilot-mcp"
+Issues = "https://github.com/ahmedsaeed1-eng/handoffpilot-mcp/issues"
+
 [tool.setuptools.packages.find]
 include=["handoffpilot_mcp*"]

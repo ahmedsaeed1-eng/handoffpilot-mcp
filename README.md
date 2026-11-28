@@ -2,6 +2,8 @@
 
 # HandoffPilot MCP
 
+<!-- mcp-name: io.github.ahmedsaeed1-eng/handoffpilot-mcp -->
+
 **Preserve the work. Pass the context.** Carry a reviewable checkpoint between
 development sessions or assistants without re-running old experiments.
 
@@ -183,3 +185,15 @@ digest detection, malformed input, output budget, CLI behavior and actual MCP
 stdio client calls. CI is configured for Python 3.10/3.12 on Windows, macOS,
 Linux. See actual workflow status for remotely observed results.
 MIT: [LICENSE](LICENSE), [credits](THIRD_PARTY.md).
+
+## Distribution and MCP launch
+
+After installation, `handoffpilot-mcp` starts the same stdio MCP server as the module invocation above.
+Once the version is published to PyPI, an MCP client with `uvx` can launch it using:
+
+```sh
+uvx handoffpilot-mcp==0.2.0
+```
+
+This repository contains registry metadata and a manually dispatched packaging workflow.
+Package and MCP registry publication are separate steps; the metadata alone does not publish them.
