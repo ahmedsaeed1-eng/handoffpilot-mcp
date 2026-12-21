@@ -1,7 +1,7 @@
 import argparse
 import json
 import sys
-from . import core, readiness
+from . import core, readiness, resume_markdown
 
 def server():
     from mcp.server.fastmcp import FastMCP
@@ -42,18 +42,22 @@ def server():
     def build_resume_packet(state: dict,review: dict | None=None,current: dict | None=None)->dict:
         """Return a review-only candidate packet of pending steps, scope, evidence and freshness."""
         return readiness.resume_packet(state,review,current)
+    @mcp.tool()
+    def render_resume_packet(state: dict, review: dict | None=None, current: dict | None=None, max_chars: int=50000)->str:
+        """Render a review-only Markdown continuation with priorities, blockers and evidence."""
+        return resume_markdown.render_resume(state,review,current,max_chars)
     mcp.run(transport="stdio")
 
 def main():
     parser=argparse.ArgumentParser(description="Local handoff snapshot tool")
-    parser.add_argument("action",choices=["serve","create","update","compare","merge","render","validate","assess","fingerprints","resume"])
+    parser.add_argument("action",choices=["serve","create","update","compare","merge","render","validate","assess","fingerprints","resume","resume-markdown"])
     args=parser.parse_args()
     if args.action=="serve": server(); return 0
     try:
         raw=sys.stdin.buffer.read(core.MAX_JSON+1)
         if len(raw)>core.MAX_JSON: raise ValueError("Input exceeds 256 KiB")
         data=json.loads(raw)
-        operation={"create":core.create,"update":core.update,"compare":core.diff,"merge":core.merge,"render":core.render,"validate":core.validate,"assess":readiness.assess,"fingerprints":readiness.fingerprints,"resume":readiness.resume_packet}[args.action]
+        operation={"create":core.create,"update":core.update,"compare":core.diff,"merge":core.merge,"render":core.render,"validate":core.validate,"assess":readiness.assess,"fingerprints":readiness.fingerprints,"resume":readiness.resume_packet,"resume-markdown":resume_markdown.render_resume}[args.action]
         if args.action=="compare": result=operation(data["before"],data["after"])
         elif args.action=="create": result=operation(data["snapshot"],data.get("note","Initial handoff"))
         else: result=operation(**data) if isinstance(data,dict) else operation(data)

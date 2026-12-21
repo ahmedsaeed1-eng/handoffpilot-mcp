@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Render an existing resume packet as Markdown via MCP or CLI with priority steps, acceptance criteria, readiness, and freshness. The JSON and snapshot contracts are unchanged.
+
 ## 0.2.0
 
 - Added deterministic readiness findings over caller-supplied facts and evidence links.

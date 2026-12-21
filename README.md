@@ -115,6 +115,17 @@ CLI actions also include `assess`, `fingerprints`, and `resume` using JSON
 objects with corresponding argument names. Prior create/update/compare/merge/
 render/validate calls keep their original behavior.
 
+### Copy-ready continuation
+
+Use `render_resume_packet(state, review, current, max_chars)` over MCP or
+`python -m handoffpilot_mcp resume-markdown < resume.json` (the same input
+object as the JSON `resume` action, plus optional `max_chars`). Markdown shows
+readiness and freshness before the recorded blockers, pending priority steps,
+acceptance criteria, and evidence. It surfaces changed or unknown fingerprints
+and retains the context and failed attempts. It cannot independently verify
+claims or give authority to execute any step. If the explicit character budget
+is exceeded, the render fails rather than silently dropping records.
+
 ## Data model
 
 See the worked [receipt export example](examples/create.json). All records have
